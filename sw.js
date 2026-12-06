@@ -1,6 +1,6 @@
 // Service worker: deixa o app abrir rápido e funcionar com sinal fraco no mercado.
 // Os dados NÃO passam por aqui: a lista vem do Firestore (nuvem) com cache próprio.
-const VERSAO = 'lm-v3';
+const VERSAO = 'lm-v4';
 const ARQUIVOS = [
   './', 'index.html', 'css/app.css', 'js/app.js', 'js/nuvem.js', 'js/categorias.js', 'js/ocr.js',
   'js/graficos.js', 'js/config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',

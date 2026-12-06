@@ -349,7 +349,7 @@ function renderLista() {
   const itens = meusItens();
   if (!itens.length) {
     el.innerHTML = `<div class="vazio"><div class="grande">🛒</div><h3>${estado.eu === 'P' ? 'Sua lista está vazia' : 'Lista vazia'}</h3>
-      <p>Escreva o nome do item acima e toque em <b>+</b>,<br>ou use <b>Foto</b> para ler a etiqueta.</p></div>`;
+      <p>Escreva o nome do item acima e toque em <b>+</b>,<br>ou use a <b>📷 câmera</b> para ler a etiqueta.</p></div>`;
     return;
   }
   const grupos = new Map();
@@ -605,16 +605,21 @@ function renderCarrinho(pulsar) {
   const el = $('#carrinho');
   if (!el) return;
   const t = totais();
+  const semPrecoLista = meusItens().filter((i) => !(Number(i.preco) > 0)).length;
   el.innerHTML = `
-    <div class="info">
-      <p class="rot">${estado.eu === 'P' ? 'Meu carrinho' : 'Carrinho'} · ${t.nCarrinho}/${t.n}</p>
-      <p class="valor">${brlC(t.carrinho)}</p>
+    <div class="carr-linha">
+      <div class="info">
+        <p class="rot">🛒 ${estado.eu === 'P' ? 'Meu carrinho' : 'No carrinho'}</p>
+        <p class="valor">${brlC(t.carrinho)}</p>
+        <p class="sub">${t.nCarrinho} de ${t.n} ${t.n === 1 ? 'item' : 'itens'}${t.semPreco ? ` · ${t.semPreco} sem preço` : ''}</p>
+      </div>
+      <div class="info-lista">
+        <p class="rot">Lista toda</p>
+        <p class="valor-lista">${brlC(t.lista)}</p>
+        <p class="sub">${semPrecoLista ? `${semPrecoLista} sem preço` : 'estimado'}</p>
+      </div>
     </div>
-    <div class="info-lista">
-      <p class="rot">Lista toda</p>
-      <p class="valor-lista">${brlC(t.lista)}</p>
-    </div>
-    ${ehPais() ? `<button class="btn" id="btn-finalizar"${t.nCarrinho ? '' : ' disabled'}>Finalizar</button>` : ''}`;
+    ${ehPais() ? `<button class="btn largo" id="btn-finalizar"${t.nCarrinho ? '' : ' disabled'}>Finalizar compra</button>` : ''}`;
   if ($('#btn-finalizar')) $('#btn-finalizar').onclick = abrirFinalizar;
   if (pulsar) { el.classList.remove('pulso'); void el.offsetWidth; el.classList.add('pulso'); }
 }
@@ -625,98 +630,61 @@ function saldoVA() {
   return { g, a, total: g + a };
 }
 
-// Painel do topo: o GASTO em destaque (carrinho e lista); o VA fica como controle, menor.
+// Cartão do VA (topo, compacto): saldos, barra e aviso. O destaque fica com o carrinho (rodapé).
 function renderVA() {
   const el = $('#va-card');
   if (!el) return;
-  const pais = ehPais();
-  if (!el.firstElementChild || el.dataset.modo !== String(pais)) {
-    el.dataset.modo = String(pais);
+  if (!ehPais()) { el.innerHTML = ''; return; }
+  if (!el.firstElementChild) {
     el.innerHTML = `<div class="va">
-      <div class="gasto">
-        <div class="gasto-carr"><p class="va-rotulo">${pais ? 'No carrinho' : 'Meu carrinho'}</p><p class="gasto-valor" id="pn-carr"></p><p class="gasto-sub" id="pn-qtd"></p></div>
-        <div class="gasto-lista"><p class="va-rotulo">Lista toda</p><p class="gasto-lista-valor" id="pn-lista"></p><p class="gasto-sub" id="pn-sempreco"></p></div>
+      <div class="va-topo"><span class="va-chip"></span><p class="va-rotulo">Disponível no VA</p><p class="va-total" id="va-total"></p></div>
+      <div class="va-campos">
+        <div class="va-campo"><label for="va-g">Guilherme</label><div><span>R$</span><input id="va-g" inputmode="decimal" placeholder="0,00" data-campo="vaG" /></div></div>
+        <div class="va-campo"><label for="va-a">Ariane</label><div><span>R$</span><input id="va-a" inputmode="decimal" placeholder="0,00" data-campo="vaA" /></div></div>
       </div>
-      ${pais ? `
       <div class="va-barra" id="va-barra" role="progressbar" aria-label="Quanto do VA o carrinho usa"><i></i></div>
       <p class="va-msg" id="va-msg"></p>
-      <button class="va-linha" id="va-toggle" aria-expanded="false">
-        <span class="va-chip"></span>
-        <span class="va-linha-txt">Disponível no VA <b id="va-total"></b></span>
-        <span class="va-editar">Saldos <svg width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="m7 10 5 5 5-5z"/></svg></span>
-      </button>
-      <div class="va-campos" id="va-campos" hidden>
-        <div class="va-campo"><label for="va-g">VA Guilherme</label><div><span>R$</span><input id="va-g" inputmode="decimal" placeholder="0,00" data-campo="vaG" /></div></div>
-        <div class="va-campo"><label for="va-a">VA Ariane</label><div><span>R$</span><input id="va-a" inputmode="decimal" placeholder="0,00" data-campo="vaA" /></div></div>
-      </div>` : ''}
     </div>`;
-    if (pais) {
-      $('#va-toggle').onclick = () => {
-        estado.vaAberto = !estado.vaAberto;
-        renderVA();
-        if (estado.vaAberto) $('#va-g').focus();
-      };
-      el.querySelectorAll('input').forEach((inp) => {
-        const salvar = () => {
-          const v = lerValor(inp.value);
-          const c = v == null ? 0 : centavos(v);
-          if (c !== (Number(estado.lista[inp.dataset.campo]) || 0)) {
-            estado.lista[inp.dataset.campo] = c;
-            nuvem.salvarVA(inp.dataset.campo, c);
-          }
-          inp.value = c ? fmtDecimal(c / 100) : '';
-          renderVA();
-        };
-        inp.addEventListener('change', salvar);
-        inp.addEventListener('blur', () => {
-          salvar();
-          // saiu dos dois campos: recolhe o VA (fica só a linha de controle)
-          setTimeout(() => {
-            if (!document.activeElement?.dataset?.campo && saldoVA().total) { estado.vaAberto = false; renderVA(); }
-          }, 200);
-        });
-        inp.addEventListener('keydown', (e) => {
-          if (e.key !== 'Enter') return;
-          e.preventDefault();
-          inp.id === 'va-g' ? $('#va-a').focus() : inp.blur();
-        });
-        inp.addEventListener('input', () => renderVAResumo(true));
-        inp.addEventListener('focus', () => (estado.vaAberto = true));
-      });
-    }
-  }
-  if (pais) {
-    // sem saldo informado: campos já abertos para preencher
-    const aberto = estado.vaAberto || (!saldoVA().total && estado.vaAberto !== false);
-    $('#va-campos').hidden = !aberto;
-    $('#va-toggle').setAttribute('aria-expanded', aberto);
-    $('#va-toggle').classList.toggle('aberto', aberto);
-    for (const [id, campo] of [['va-g', 'vaG'], ['va-a', 'vaA']]) {
-      const inp = $('#' + id);
-      if (document.activeElement !== inp) {
-        const c = Number(estado.lista[campo]) || 0;
+    el.querySelectorAll('input').forEach((inp) => {
+      const salvar = () => {
+        const v = lerValor(inp.value);
+        const c = v == null ? 0 : centavos(v);
+        if (c !== (Number(estado.lista[inp.dataset.campo]) || 0)) {
+          estado.lista[inp.dataset.campo] = c;
+          nuvem.salvarVA(inp.dataset.campo, c);
+        }
         inp.value = c ? fmtDecimal(c / 100) : '';
-      }
+        renderVA();
+      };
+      inp.addEventListener('change', salvar);
+      inp.addEventListener('blur', salvar);
+      inp.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        inp.id === 'va-g' ? $('#va-a').focus() : inp.blur();
+      });
+      inp.addEventListener('input', () => renderVAResumo(true));
+    });
+  }
+  for (const [id, campo] of [['va-g', 'vaG'], ['va-a', 'vaA']]) {
+    const inp = $('#' + id);
+    if (document.activeElement !== inp) {
+      const c = Number(estado.lista[campo]) || 0;
+      inp.value = c ? fmtDecimal(c / 100) : '';
     }
   }
   renderVAResumo();
 }
 
 function renderVAResumo(digitando) {
-  const t = totais();
-  const carr = t.carrinho;
-  $('#pn-carr').textContent = brlC(carr);
-  $('#pn-qtd').textContent = `${t.nCarrinho} de ${t.n} ${t.n === 1 ? 'item' : 'itens'}`;
-  $('#pn-lista').textContent = brlC(t.lista);
-  const semPrecoLista = meusItens().filter((i) => !(Number(i.preco) > 0)).length;
-  $('#pn-sempreco').textContent = semPrecoLista ? `${semPrecoLista} sem preço` : 'estimado';
-  if (!ehPais()) return;
+  if (!ehPais() || !$('#va-total')) return;
   let { total } = saldoVA();
   if (digitando) {
     const g = centavos(lerValor($('#va-g').value) || 0);
     const a = centavos(lerValor($('#va-a').value) || 0);
     total = g + a;
   }
+  const carr = totais().carrinho;
   $('#va-total').textContent = brlC(total);
   const pct = total ? Math.min(100, (carr / total) * 100) : carr ? 100 : 0;
   const barra = $('#va-barra');
@@ -724,7 +692,7 @@ function renderVAResumo(digitando) {
   barra.classList.toggle('estourou', carr > total);
   barra.setAttribute('aria-valuenow', Math.round(pct));
   const msg = $('#va-msg');
-  if (!total && !carr) msg.innerHTML = `<span>Informe o saldo dos dois cartões de VA</span>`;
+  if (!total && !carr) msg.innerHTML = `<span>Informe o saldo dos dois cartões</span>`;
   else if (carr <= total) msg.innerHTML = `✅ <span>O VA cobre, sobram <b>${brlC(total - carr)}</b> <small>· carrinho usa ${fmtNum(pct, 0)}%</small></span>`;
   else msg.innerHTML = `⚠️ <span>Faltam <b>${brlC(carr - total)}</b>, vai precisar inteirar com débito ou crédito</span>`;
 }
