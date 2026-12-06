@@ -50,4 +50,5 @@ js/ocr.js             leitura da etiqueta no próprio celular (Tesseract), sem s
 js/graficos.js        gráficos em SVG
 sw.js                 service worker (abre rápido e com sinal fraco)
 firestore.rules       regras de segurança do banco
+docs/PROJETO.md       registro do projeto e plano para versão comercial (Play Store)
 ```
