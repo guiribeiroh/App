@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>Lista de Mercado</title>
+  <meta name="description" content="Lista de mercado da família, compartilhada em tempo real." />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mercado" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="fundo" aria-hidden="true"></div>
+
+  <!-- Tela de carregamento / configuração -->
+  <section id="tela-inicio" class="tela-inicio">
+    <div class="marca-grande">
+      <div class="logo"><span>🛒</span></div>
+      <h1>Lista de Mercado</h1>
+      <p id="inicio-status">Carregando…</p>
+    </div>
+    <div id="inicio-conteudo"></div>
+  </section>
+
+  <!-- App -->
+  <div id="app" hidden>
+    <header class="topo">
+      <div class="topo-linha">
+        <div class="titulo">
+          <span class="logo-mini">🛒</span>
+          <div>
+            <h1>Lista de Mercado</h1>
+            <p class="sync" id="sync"><i></i><span>Conectando…</span></p>
+          </div>
+        </div>
+        <button class="btn-icone" id="btn-compartilhar" aria-label="Compartilhar link da família" title="Link da família">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7a3 3 0 0 0 .1.8L8.4 11.2a3 3 0 1 0 0 3.6l6.7 3.4A3 3 0 1 0 18 16Z"/></svg>
+        </button>
+      </div>
+      <nav class="pessoas" id="pessoas" aria-label="Quem está usando"></nav>
+    </header>
+
+    <main>
+      <!-- LISTA -->
+      <section class="aba" id="aba-lista">
+        <div id="va-card"></div>
+        <div class="busca-add">
+          <form id="form-rapido" autocomplete="off">
+            <input id="rapido-nome" type="text" placeholder="Adicionar item… ex.: arroz" list="sugestoes" enterkeyhint="done" aria-label="Nome do item" />
+            <button type="submit" class="btn-add" aria-label="Adicionar">+</button>
+          </form>
+          <button class="btn-camera" id="btn-foto-item" aria-label="Adicionar item por foto">
+            <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+            <span>Foto</span>
+          </button>
+        </div>
+        <datalist id="sugestoes"></datalist>
+        <div id="lista"></div>
+      </section>
+
+      <!-- COMPARAR -->
+      <section class="aba" id="aba-comparar" hidden></section>
+
+      <!-- HISTÓRICO -->
+      <section class="aba" id="aba-historico" hidden></section>
+    </main>
+
+    <div class="rodape">
+      <div class="carrinho" id="carrinho"></div>
+      <nav class="abas" role="tablist">
+        <button role="tab" data-aba="lista" class="ativa">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h2v2H4V6Zm4 0h12v2H8V6Zm-4 5h2v2H4v-2Zm4 0h12v2H8v-2Zm-4 5h2v2H4v-2Zm4 0h12v2H8v-2Z"/></svg>
+          <span>Lista</span>
+        </button>
+        <button role="tab" data-aba="comparar">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M11 3h2v2h6v2h-1.2l3 6.5a3.8 3.8 0 0 1-7.6 0l3-6.5H13v12h4v2H7v-2h4V7H7.8l3 6.5a3.8 3.8 0 0 1-7.6 0l3-6.5H5V5h6V3Zm-4 6.4L5.2 13.5h3.6L7 9.4Zm10 0-1.8 4.1h3.6L17 9.4Z"/></svg>
+          <span>Comparar</span>
+        </button>
+        <button role="tab" data-aba="historico">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z"/></svg>
+          <span>Histórico</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Modais -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-fundo" data-fechar></div>
+    <div class="folha" role="dialog" aria-modal="true" id="folha"></div>
+  </div>
+
+  <div id="camera" class="camera" hidden>
+    <video id="camera-video" playsinline muted autoplay></video>
+    <div class="camera-moldura"><span></span></div>
+    <div class="camera-topo">
+      <p id="camera-dica">Aponte para a etiqueta ou embalagem</p>
+    </div>
+    <div class="camera-acoes">
+      <button class="btn-sec" id="camera-cancelar">Cancelar</button>
+      <button class="btn-disparo" id="camera-ler" aria-label="Ler agora"><span></span></button>
+      <label class="btn-sec" id="camera-sistema">Câmera do celular
+        <input type="file" accept="image/*" capture="environment" id="camera-input" hidden />
+      </label>
+    </div>
+    <div class="camera-lendo" id="camera-lendo" hidden>
+      <div class="scanner"></div>
+      <p id="camera-progresso">Lendo a imagem…</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

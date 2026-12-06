@@ -1,0 +1,17 @@
+rules_version = '2';
+// Regras do banco da Lista de Mercado.
+// O link da família contém um código longo e aleatório (o ID da lista): quem tem o link acessa a lista.
+// Ninguém consegue listar/descobrir as listas existentes; só abre quem sabe o código.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /listas/{lista} {
+      allow get, create, update: if lista.size() >= 20 && lista.size() <= 64;
+      allow list, delete: if false;
+
+      match /{subcolecao}/{doc} {
+        allow read, write: if lista.size() >= 20 && lista.size() <= 64
+          && subcolecao in ['itens', 'compras', 'precos'];
+      }
+    }
+  }
+}
